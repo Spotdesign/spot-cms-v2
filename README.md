@@ -10,7 +10,9 @@ Separate from Spot CMS 1.x — install only one of the two in a project.
    Optionally add **BootScreen** to an empty object for the loading/progress screen.
 2. Open the project from its git checkout with a GitHub `origin`: the lowercased repo name is the app handle.
    `Tools > CMS > Export Content` (creates `data.json` and `config.json` the first time).
-3. Set `contentUrl` in `config.json` (leave `contentUrl` empty to run on the build's content).
+3. The first export fills `config.json` with the standard content address (`https://cms.spotd.uk/content`)
+   and adds the project-root copy to `.gitignore`. Change `contentUrl` for another source (a URL or a
+   folder), or set `"mode": "local"` to run on the build's content.
    The source holds `<handle>/data.json`, `<handle>/assets.json`, `<handle>/media/`.
 
 ## Collections

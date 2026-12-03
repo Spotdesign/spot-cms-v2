@@ -10,6 +10,10 @@ namespace SpotCMS
 {
     public sealed class BootConfig
     {
+        /// <summary>Where published content lives unless a project says otherwise. Export Content writes it
+        /// into a config with no address; use "mode": "local" to run without a server.</summary>
+        public const string DefaultContentUrl = "https://cms.spotd.uk/content";
+
         public string contentUrl = "";
         public string mediaBaseUrl = "";   // empty = same as contentUrl
         public string handle = "";

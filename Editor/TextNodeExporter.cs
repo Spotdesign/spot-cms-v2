@@ -186,26 +186,39 @@ namespace SpotCMS
             Debug.Log("[CMS] Reset local content in " + live.Root);
         }
 
-        // The handle is the repo's, so both config files follow it: the build's default (created here
-        // if missing) and the editor's own copy in the project root. Other settings are left alone.
+        // Both config files (the build's default, created here if missing, and the editor's own copy in
+        // the project root) take the repo's handle, and the standard content address if they have none.
+        // Anything else, including an address that's been changed, is left alone.
         private static void EnsureConfig(string handle)
         {
             Directory.CreateDirectory(Dir);
-            SetHandle(Path.Combine(Dir, "config.json"), handle, true);
-            SetHandle(ContentBootstrap.ConfigPath, handle, false);
+            UpdateConfig(Path.Combine(Dir, "config.json"), handle, true);
+            UpdateConfig(ContentBootstrap.ConfigPath, handle, false);
+            IgnoreLocalConfig();
         }
 
-        private static void SetHandle(string path, string handle, bool create)
+        private static void UpdateConfig(string path, string handle, bool create)
         {
             var exists = File.Exists(path);
             if (!exists && !create) return;
             var text = exists ? File.ReadAllText(path) : "";
             if (exists && JsonUtil.ParseObject(text) == null) { Debug.LogError("[CMS] " + path + " isn't valid JSON; left untouched."); return; }
             var config = BootConfig.Parse(text, "");
-            if (exists && config.handle == handle) return;
+            if (exists && config.handle == handle && config.contentUrl.Length > 0) return;
             config.handle = handle;
+            if (config.contentUrl.Length == 0) config.contentUrl = BootConfig.DefaultContentUrl;
             File.WriteAllText(path, config.ToJson());
-            Debug.Log("[CMS] Handle \"" + handle + "\" written to " + path);
+            Debug.Log("[CMS] " + path + ": handle \"" + handle + "\", content from " + config.contentUrl);
+        }
+
+        // The project root's config.json belongs to this machine, so keep it out of the repo.
+        private static void IgnoreLocalConfig()
+        {
+            var path = Path.GetFullPath(Path.Combine(Application.dataPath, "..", ".gitignore"));
+            var text = File.Exists(path) ? File.ReadAllText(path) : "";
+            if (text.Split('\n').Any(line => line.Trim() == "/config.json" || line.Trim() == "config.json")) return;
+            if (text.Length > 0 && !text.EndsWith("\n")) text += "\n";
+            File.WriteAllText(path, text + "\n# Spot CMS: this machine's copy of the content source\n/config.json\n");
         }
 
         // The seed document; a new one if absent; null (and nothing written) if the file is unreadable.
