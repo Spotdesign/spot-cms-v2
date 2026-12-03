@@ -5,6 +5,7 @@
 - Phase 1: v2 `data.json` / `assets.json`, `config.json`, local-first boot/sync with incremental
   media download, staged commit and orphan cleanup, late-safe Ready, content and media API.
 - The kiosk rejects a `data.json` / `assets.json` pair from different publishes.
+- Built apps write warnings and errors to `spot-log.jsonl`; `app.json` is marked `"cms": 2`.
 - Export Content fills in the default content address and ignores the local `config.json` in git.
 - Label, fixed handle and hidden id on pages and nodes: renaming objects changes labels only.
 - `collectionNode`: child layouts defined in the scene, listed or shown one at a time; `Entry("name")`.

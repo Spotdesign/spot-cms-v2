@@ -48,7 +48,7 @@ namespace SpotCMS
             if (doc == null) return false;
             var handle = BuildPublishWindow.RepoHandle();
             if (handle.Length == 0) Debug.LogWarning("[CMS] No GitHub 'origin' remote, so the app handle can't be set. Add the remote and export again.");
-            else { doc.Raw["handle"] = handle; EnsureConfig(handle); }
+            else { doc.Raw["handle"] = handle; EnsureConfig(handle); AppHandle.MarkVersion(); }
             var languages = LanguageCodes(doc);
             var defaultLang = doc.DefaultLang;
             var copies = StableIds.Assign(AllKeyed());

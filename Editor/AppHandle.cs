@@ -69,9 +69,20 @@ namespace SpotCMS
             return string.IsNullOrEmpty(s) ? "MyExhibit" : s;
         }
 
+        /// <summary>An existing app.json gains "cms": 2, which tells the download link to send Spot Admin 2.</summary>
+        public static void MarkVersion()
+        {
+            if (!File.Exists(FilePath)) return;
+            if (!(JsonUtil.ParseObject(File.ReadAllText(FilePath)) is Dictionary<string, object> d)) return;
+            if (JsonUtil.Str(d, "cms") == "2") return;
+            d["cms"] = 2;
+            File.WriteAllText(FilePath, Json.Serialize(d));
+            Debug.Log("[CMS] app.json marked as a Spot CMS 2 app. Commit it with data.json.");
+        }
+
         public static void Save(string handle)
         {
-            var d = new Dictionary<string, object> { ["handle"] = handle };
+            var d = new Dictionary<string, object> { ["handle"] = handle, ["cms"] = 2 };
             File.WriteAllText(FilePath, Json.Serialize(d));
             Debug.Log("[CMS] Saved app.json (handle \"" + handle + "\") at " + FilePath +
                       " — commit and push it so the download link can use it.");
