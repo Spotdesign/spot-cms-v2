@@ -1,0 +1,145 @@
+{
+  "format": 2,
+  "handle": "demo",
+  "updated": 1764720000,
+  "defaultLanguage": "en",
+  "languages": [
+    {
+      "code": "en",
+      "name": "English",
+      "rtl": false
+    },
+    {
+      "code": "cy",
+      "name": "Cymraeg",
+      "rtl": false
+    }
+  ],
+  "settings": {
+    "timeOutLength": 30,
+    "fadeSpeed": 0.5
+  },
+  "pages": {
+    "Attract": {
+      "fields": {
+        "Title": {
+          "type": "text",
+          "items": [
+            {
+              "value": {
+                "en": "Welcome",
+                "cy": "Croeso"
+              }
+            }
+          ]
+        },
+        "Subtitle": {
+          "type": "text",
+          "items": [
+            {
+              "value": {
+                "en": "Touch to begin",
+                "cy": ""
+              }
+            }
+          ]
+        },
+        "Background": {
+          "type": "image",
+          "items": [
+            {
+              "name": "day",
+              "value": "bg_day"
+            },
+            {
+              "name": "night",
+              "value": "bg_night"
+            }
+          ]
+        },
+        "More": {
+          "type": "pageRef",
+          "items": [
+            {
+              "value": "Gallery"
+            }
+          ]
+        },
+        "Objects": {
+          "type": "collection",
+          "template": {
+            "title": {
+              "type": "text"
+            },
+            "Picture": {
+              "type": "image"
+            }
+          },
+          "items": [
+            {
+              "name": "pot",
+              "fields": {
+                "title": {
+                  "type": "text",
+                  "items": [
+                    {
+                      "value": {
+                        "en": "Pot"
+                      }
+                    }
+                  ]
+                },
+                "Picture": {
+                  "type": "image",
+                  "items": [
+                    {
+                      "value": "pot"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "coin",
+              "fields": {
+                "title": {
+                  "type": "text",
+                  "items": [
+                    {
+                      "value": {
+                        "en": "Coin"
+                      }
+                    }
+                  ]
+                },
+                "Picture": {
+                  "type": "image",
+                  "items": [
+                    {
+                      "value": "coin"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "Gallery": {
+      "fields": {
+        "Heading": {
+          "type": "text",
+          "items": [
+            {
+              "value": {
+                "en": "Our Collection",
+                "cy": "Ein Casgliad"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

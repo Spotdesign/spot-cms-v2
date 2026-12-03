@@ -1,0 +1,36 @@
+{
+  "format": 2,
+  "assets": {
+    "bg_day": {
+      "id": "bg_day",
+      "updated": 1764720000,
+      "ext": ".png",
+      "kind": "image",
+      "fileSize": 74,
+      "caption": {
+        "en": "The north gallery"
+      }
+    },
+    "bg_night": {
+      "id": "bg_night",
+      "updated": 1764720000,
+      "ext": ".png",
+      "kind": "image",
+      "fileSize": 74
+    },
+    "pot": {
+      "id": "pot",
+      "updated": 1764720000,
+      "ext": ".png",
+      "kind": "image",
+      "fileSize": 74
+    },
+    "coin": {
+      "id": "coin",
+      "updated": 1764720000,
+      "ext": ".png",
+      "kind": "image",
+      "fileSize": 74
+    }
+  }
+}

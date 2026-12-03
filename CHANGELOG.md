@@ -1,0 +1,14 @@
+# Changelog
+
+## [2.0.0] - unreleased
+### Added
+- Phase 1: v2 `data.json` / `assets.json`, `config.json`, local-first boot/sync with incremental
+  media download, staged commit and orphan cleanup, late-safe Ready, content and media API.
+- The kiosk rejects a `data.json` / `assets.json` pair from different publishes.
+- Label, fixed handle and hidden id on pages and nodes: renaming objects changes labels only.
+- `collectionNode`: child layouts defined in the scene, listed or shown one at a time; `Entry("name")`.
+- Inspector list of item / entry names found in the project's content.
+- `mediaNode`, `videoNode` and a drop-in `BootScreen`; export creates image and video fields.
+- Text key export and Build & Publish carried over from Spot CMS 1.0.7, reworked for v2 files.
+- The app handle is the lowercased GitHub repo name; Build & Publish blocks a mismatching `config.json`.
+- `Tools > CMS` reduced to Export Content, Reset Local Content and Build & Publish Release.

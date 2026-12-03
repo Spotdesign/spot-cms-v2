@@ -1,0 +1,16 @@
+{
+  "name": "uk.co.spotdesign.cms2",
+  "version": "2.0.0",
+  "displayName": "Spot CMS 2",
+  "description": "Content system for Spot Design Unity exhibits: typed content, media registry, local-first boot/sync, and build-and-publish tooling. A separate package from Spot CMS 1.x; install only one of the two in a project.",
+  "unity": "2021.3",
+  "dependencies": {
+    "com.unity.ugui": "1.0.0",
+    "com.unity.modules.ui": "1.0.0",
+    "com.unity.modules.video": "1.0.0",
+    "com.unity.modules.unitywebrequest": "1.0.0",
+    "com.unity.modules.imageconversion": "1.0.0"
+  },
+  "author": { "name": "Spot Design", "url": "https://spotdesign.co.uk" },
+  "keywords": ["cms", "content", "exhibit", "kiosk", "localization"]
+}
