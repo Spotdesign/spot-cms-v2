@@ -1,6 +1,8 @@
 # Changelog
 
-## [Unreleased]
+## [2.2.1] - 2026-12-04
+The same code as tag 2.2.0, with the version number set.
+
 ### Fixed
 - A tap that went down and up within one frame didn't start a session.
 
