@@ -4,16 +4,36 @@ Content system for Unity museum exhibits: typed content, a media registry and a 
 Separate from Spot CMS 1.x — install only one of the two in a project.
 
 ## Setup
-1. Add the package, put **appAdmin** on your controller object, **page** on containers, and on content:
-   **textNode** (TMP text), **mediaNode** (Image / RawImage), **videoNode** (VideoPlayer),
-   **collectionNode** (a repeating child layout).
-   Optionally add **BootScreen** to an empty object for the loading/progress screen.
-2. Open the project from its git checkout with a GitHub `origin`: the lowercased repo name is the app handle.
-   `Tools > CMS > Export Content` (creates `data.json` and `config.json` the first time).
-3. The first export fills `config.json` with the standard content address (`https://cms.spotd.uk/content`)
-   and adds the project-root copy to `.gitignore`. Change `contentUrl` for another source (a URL or a
-   folder), or set `"mode": "local"` to run on the build's content.
-   The source holds `<handle>/data.json`, `<handle>/assets.json`, `<handle>/media/`.
+1. Publish the project to GitHub (the lowercased repo name is the app handle) and add the package.
+2. Open your scene and run **`Tools > CMS > Set Up`**: a checklist with a button for anything missing
+   (app name, TextMeshPro essentials, an `appAdmin` and loading screen, the build's scene list, content
+   address), and directions for Windows build support, the release token and the web editor.
+3. Put **page** on containers, and on content **textNode** (TMP text), **mediaNode** (Image / RawImage),
+   **videoNode** (VideoPlayer) or **collectionNode** (a repeating child layout).
+4. **`Tools > CMS > Export Content`**, then **Build & Publish Release**.
+
+The content address is `https://cms.spotd.uk/content` unless changed in `config.json` (a URL or a
+folder), or set `"mode": "local"` to run on the build's content. The source holds
+`<handle>/data.json`, `<handle>/assets.json`, `<handle>/media/`.
+
+## Keeping GitHub in step
+- **Export Content** saves the open scene (node ids live in it), offers to make it the build's start
+  scene if the CMS isn't in the build yet, then offers to **commit and push** only what the export is
+  responsible for: the content files, `app.json`, `.gitignore`, the open scenes and the build's scene
+  list. The message is written for you. Earlier unpushed commits go up too.
+- **Build & Publish Release** needs the CMS scene open and in the build, exports, and offers the same.
+  A numbered release is stopped while anything is uncommitted or unpushed; replacing the current
+  release only warns.
+- It never pulls or forces. If GitHub is ahead, the commit stays local: pull and push in GitHub Desktop.
+- The release token (`~/.spot-release-token.txt`) signs the push, whatever account git is signed in to.
+
+## Versions
+Releases of this package are git tags. An exhibit fixes one in its package address
+(`…/spot-cms-v2.git#2.0.0`); with no `#tag`, **Update** in Package Manager takes the newest commit.
+**Set Up** shows which the project uses and offers a newer tag. Nothing updates by itself.
+
+To make a release: raise `version` in `package.json`, note it in `CHANGELOG.md`, commit, tag that commit
+with the same number and push the tag.
 
 ## Collections
 Put **collectionNode** on a container; its first child is the template, laid out with the nodes above.
@@ -33,7 +53,8 @@ content follows it, scripts need editing. Entry and media item handles are made 
 their first label.
 
 ## Menu (`Tools > CMS`)
-- **Export Content**: scene text, image and video fields into `data.json`; offers to remove unused keys.
+- **Set Up**: the project checklist.
+- **Export Content**: scene text, image and video fields into `data.json`; offers to remove unused keys, then to commit and push.
 - **Reset Local Content**: delete this machine's local copy so the next Play starts fresh.
 - **Build & Publish Release…**: includes the app handle (`app.json`).
 

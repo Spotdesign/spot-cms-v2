@@ -26,16 +26,25 @@ namespace SpotCMS
         [MenuItem("Tools/CMS/Export Content", false, 1)]
         public static void ExportContent()
         {
+            if (!ExportInteractive()) return;
+            BuildScenes.OfferStart();
+            GitSync.OfferCommitAndPush(GitSync.ExportMessage());
+        }
+
+        /// <summary>The menu's export: scenes saved, content written, unused keys offered. False if stopped.</summary>
+        public static bool ExportInteractive()
+        {
             // Each node's id is stored on it, so the scene has to be saved with the export.
             if (OpenScenes().Any(s => s.isDirty || s.path.Length == 0))
             {
                 if (!EditorUtility.DisplayDialog("Export Content", "Your open scenes will be saved, so each CMS node keeps its ID.",
                         "Save and export", "Cancel") || !EditorSceneManager.SaveOpenScenes())
-                    return;
+                    return false;
             }
-            if (!Export()) return;
+            if (!Export()) return false;
             if (OpenScenes().Any(s => s.isDirty)) { EditorSceneManager.SaveOpenScenes(); Debug.Log("[CMS] Saved the scene(s) with new node IDs. Commit them with data.json."); }
             RemoveUnusedKeys();
+            return true;
         }
 
         private static IEnumerable<Scene> OpenScenes() =>
@@ -189,7 +198,7 @@ namespace SpotCMS
         // Both config files (the build's default, created here if missing, and the editor's own copy in
         // the project root) take the repo's handle, and the standard content address if they have none.
         // Anything else, including an address that's been changed, is left alone.
-        private static void EnsureConfig(string handle)
+        internal static void EnsureConfig(string handle)
         {
             Directory.CreateDirectory(Dir);
             UpdateConfig(Path.Combine(Dir, "config.json"), handle, true);

@@ -109,6 +109,7 @@ namespace SpotCMS
                     if (GUILayout.Button("Change", GUILayout.Width(70))) AppHandleWindow.Open();
                 }
                 EditorGUILayout.LabelField("App handle (content)", string.IsNullOrEmpty(_repo) ? "—" : BootConfig.HandleFor(_repo));
+                EditorGUILayout.LabelField("Scenes in build", BuildScenes.Enabled().Count > 0 ? string.Join(", ", BuildScenes.Enabled().Select(Path.GetFileNameWithoutExtension)) : "— none —");
                 EditorGUILayout.LabelField("Latest release", string.IsNullOrEmpty(_latestName) ? "—" : _latestName);
             }
 
@@ -186,8 +187,9 @@ namespace SpotCMS
                 var token = ReadToken();
                 if (string.IsNullOrEmpty(token)) { Log("No release token found. Aborting."); return; }
 
-                var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
-                if (scenes.Length == 0) { Log("No enabled scenes in Build Settings. Aborting."); return; }
+                if (!PrepareRepository(token)) return;
+                var scenes = BuildScenes.Enabled().ToArray();
+                Log("Scenes in this build: " + string.Join(", ", scenes.Select(Path.GetFileNameWithoutExtension)));
 
                 var assets = new List<(string name, string path)>();
 
@@ -262,6 +264,40 @@ namespace SpotCMS
             }
             catch (Exception e) { Log("ERROR: " + e); }
             finally { _busy = false; Repaint(); }
+        }
+
+        // Before building: the right scenes, content exported from them, and (for a numbered release)
+        // everything committed and on GitHub, so the release matches a commit.
+        private bool PrepareRepository(string token)
+        {
+            if (!BuildScenes.Enabled().Any(BuildScenes.HasCms))
+            {
+                BuildScenes.OfferStart();
+                if (!BuildScenes.Enabled().Any(BuildScenes.HasCms)) { Log("No scene in the build has the CMS (appAdmin). Open your CMS scene, or run Tools > CMS > Set Up. Aborting."); return false; }
+            }
+            var wanted = BuildScenes.Enabled().Where(BuildScenes.HasCms).ToList();
+            if (!BuildScenes.Open().Any(s => wanted.Contains(s.path)))
+            {
+                Log("Open " + string.Join(" or ", wanted.Select(Path.GetFileNameWithoutExtension)) + " first, so its content is exported into this release. Aborting.");
+                return false;
+            }
+            if (!TextNodeExporter.ExportInteractive()) { Log("Export stopped. Aborting."); return false; }
+            GitSync.OfferCommitAndPush(_replaceExisting ? "CMS test build (" + _version + ")" : "CMS release " + _version);
+
+            var left = Outstanding(token);
+            if (left.Length == 0) return true;
+            if (_replaceExisting) { Log("Warning: this test build is ahead of GitHub.\n" + left); return true; }
+            Log("Not released: GitHub doesn't have everything yet.\n" + left + "\nCommit and push in GitHub Desktop, then publish again.");
+            EditorUtility.DisplayDialog("Not released", "A numbered release has to match what's on GitHub.\n\n" + left + "\n\nCommit and push in GitHub Desktop, then publish again.", "OK");
+            return false;
+        }
+
+        /// <summary>What a release would be missing from GitHub; "" if nothing.</summary>
+        public static string Outstanding(string token)
+        {
+            var files = GitSync.Uncommitted();
+            if (files.Count > 0) return files.Count + " file(s) not committed:\n" + string.Join("\n", files.Take(15)) + (files.Count > 15 ? "\n…" : "");
+            return GitSync.Unpushed(token);
         }
 
         // Build to a temp dir, zip its CONTENTS at the archive root. Returns zip path or null on failure.
@@ -469,7 +505,7 @@ namespace SpotCMS
             return m.Groups[1].Value + (int.Parse(m.Groups[2].Value) + 1);
         }
 
-        private string ReadToken()
+        internal static string ReadToken()
         {
             var env = Environment.GetEnvironmentVariable(TokenEnv);
             if (!string.IsNullOrWhiteSpace(env)) return env.Trim();
@@ -483,7 +519,7 @@ namespace SpotCMS
         }
 
         // owner, repo, branch from .git/config origin + .git/HEAD
-        private static (string owner, string repo, string branch) GitOrigin()
+        internal static (string owner, string repo, string branch) GitOrigin()
         {
             try
             {
