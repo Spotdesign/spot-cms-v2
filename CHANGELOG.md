@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+### Added
+- Views and sessions counted automatically into a fixed-size `spot-stats.json`: pages, the entry a Single
+  collection shows, `Count(name)`, `page.View()`, `Activity()`, `SessionStarted` / `SessionEnded`.
+
 ## [2.1.0] - 2026-12-04
 ### Added
 - `Tools > CMS > Page Handles`: the scene's handles and keys, ready to copy into scripts.

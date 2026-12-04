@@ -52,6 +52,25 @@ something visible stays solid until the page switches off) or **Delay**. Interfa
 objects simply switch on and off. Alphas and positions are put back afterwards, so switching a page on
 yourself still works.
 
+## Views and sessions
+Counted by themselves; no names to type.
+- A **session** starts at the first touch, click or key and ends after `timeOutLength` seconds (a content
+  setting, 30 by default) of nothing. `appAdmin.instance.SessionEnded` is a good moment to go back to
+  your attract screen.
+- A **view** is a **page**, or the entry a **Single** collection shows, staying on screen for two seconds
+  of a session. Time on it is counted up to the visitor's last touch.
+- Untick **Count Views** on a page that is only a container. For a page that slides or scrolls in while
+  staying on, call `page.View()`. Count anything else with `appAdmin.instance.Count("play film")`.
+- If the visitor does something Unity's input can't see (hand tracking, a sensor) or is watching something
+  long, call `appAdmin.instance.Activity()` while it goes on.
+- In the editor each session and view is written to the Console, and nothing is saved.
+
+A build keeps `spot-stats.json` in `persistentDataPath`: all-time, this and last week and year, and the
+last twelve months, per page, so it stays the same size for years. Pages are keyed by their hidden id,
+so renaming keeps their history. `spot-live.json` beside it (`since`, `exhibit`; written by Spot Admin)
+restarts the counts when a project goes live, after which only exhibit running counts. Only counts are
+kept: nothing about visitors.
+
 ## Collections
 Put **collectionNode** on a container; its first child is the template, laid out with the nodes above.
 `Export Content` records the template's shape (a new collection starts with one entry holding what the

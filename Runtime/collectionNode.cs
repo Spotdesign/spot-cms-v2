@@ -74,6 +74,22 @@ namespace SpotCMS
         /// <summary>List layout: the copies on screen, in order.</summary>
         public IReadOnlyList<GameObject> Entries => _copies;
 
+        /// <summary>Collections switched on right now, for counting views of entries.</summary>
+        internal static readonly HashSet<collectionNode> Live = new HashSet<collectionNode>();
+
+        void OnEnable() => Live.Add(this);
+        void OnDisable() => Live.Remove(this);
+
+        /// <summary>Single layout: the named entry on screen now.</summary>
+        internal bool TryCurrent(out ContentItem entry)
+        {
+            entry = default;
+            var admin = appAdmin.instance;
+            if (layout != Layout.Single || admin == null || !admin.IsReady || _single == null || !template.activeInHierarchy) return false;
+            entry = Field.Item(_single.Index);
+            return entry.Exists && entry.Name.Length > 0;
+        }
+
         void Awake()
         {
             template = Template;

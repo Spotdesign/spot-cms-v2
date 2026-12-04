@@ -125,5 +125,65 @@ File.WriteAllText(textOnly.DataPath, dataText);
 Check(!textOnly.IsComplete(), "media referenced with no registry is incomplete");
 Directory.Delete(tmp, true);
 
+// ---- counting
+var day = new DateTime(2026, 12, 4);                       // a Friday
+var c = new Counting(new Stats()) { Timeout = 30 };
+var home = new[] { new Visible("p1", "Home", "page") };
+var none = Array.Empty<Visible>();
+c.Tick(5, home, day);
+Check(c.Stats.Items.Count == 0 && c.Stats.Sessions.Total == 0, "nothing counts without a session");
+c.Activity(day);
+c.Tick(1.5, home, day); c.Tick(0.1, none, day); c.Tick(1.5, home, day);
+Check(c.Stats.Items.Count == 0, "flicking past isn't a view");
+c.Tick(1, home, day); c.Tick(1, home, day);
+var seen = c.Stats.Items["p1"];
+Check(seen.Views.Total == 1 && seen.Name == "Home", "two seconds on screen is a view, once");
+c.Activity(day);                                            // they touch again: the time so far was theirs
+var upTo = seen.Seconds.Total;
+Check(upTo >= 3.4 && c.Stats.SessionSeconds.Total >= 5, "time counted up to the last touch");
+c.Tick(20, home, day); c.Tick(15, home, day);
+Check(!c.InSession && seen.Seconds.Total == upTo && c.Stats.Sessions.Total == 1, "the quiet spell ends the session and isn't counted");
+c.Activity(day); c.Tick(2.5, home, day); c.Tick(3, none, day); c.Activity(day);
+Check(seen.Views.Total == 2 && Math.Abs(seen.Seconds.Total - upTo - 2.5) < 0.01, "time on a page that has since gone still counts");
+c.Count(new Visible("tag:film", "film", "tag"), day);
+c.End(); c.Count(new Visible("tag:film", "film", "tag"), day);
+Check(c.Stats.Items["tag:film"].Views.Total == 1, "manual counts only within a session");
+
+// ---- rolling over by date
+var s1 = new Stats();
+void Visit(Stats s, DateTime on) { var k = new Counting(s); k.Activity(on); }
+Visit(s1, day); Visit(s1, day.AddDays(2));                  // Sunday: same week
+Check(s1.Sessions.Week == 2, "week runs Monday to Sunday");
+Visit(s1, day.AddDays(3));                                  // Monday
+Check(s1.Sessions.Week == 1 && s1.Sessions.LastWeek == 2 && s1.Sessions.Month(day) == 3, "new week, last week kept");
+Visit(s1, new DateTime(2027, 1, 20));
+Check(s1.Sessions.Week == 1 && s1.Sessions.LastWeek == 0 && s1.Sessions.Year == 1 && s1.Sessions.LastYear == 3 && s1.Sessions.LastMonth(new DateTime(2027, 1, 20)) == 3, "new year; a skipped week leaves nothing as last week");
+Visit(s1, new DateTime(2027, 12, 1));
+Check(s1.Sessions.Months[11] == 1 && s1.Sessions.Months[0] == 1 && s1.Sessions.Total == 5, "a month a year old is overwritten");
+Visit(s1, new DateTime(2027, 11, 28));
+Check(s1.Sessions.Total == 6 && s1.AsOf == new DateTime(2027, 12, 1), "a clock put back a little loses nothing");
+Visit(s1, new DateTime(2035, 1, 1)); Visit(s1, new DateTime(2027, 12, 2));
+Check(s1.AsOf == new DateTime(2027, 12, 2) && s1.Sessions.Total == 8, "a wildly wrong clock doesn't freeze the counters");
+
+// ---- the file
+var statsDir = Directory.CreateTempSubdirectory("spotstats").FullName;
+var file = Path.Combine(statsDir, "spot-stats.json");
+c.Stats.Save(file); c.Stats.Save(file);
+var back = Stats.Load(file, 0);
+Check(back.Items["p1"].Views.Total == 2 && back.Items["p1"].Seconds.Total == Math.Round(seen.Seconds.Total, 1) && back.Sessions.Total == 2 && back.AsOf == day, "saved and read back");
+Check(Stats.Load(file, 500).Items.Count == 0 && Stats.Load(file, 500).Since == 500, "going live starts the counts again");
+var long1 = new Stats();
+for (var i = 0; i < 800; i++) { var k = new Counting(long1); k.Activity(day.AddDays(i)); k.Tick(3, home, day.AddDays(i)); k.Activity(day.AddDays(i)); }
+var long2 = long1.ToJson().Length;
+for (var i = 800; i < 4000; i++) { var k = new Counting(long1); k.Activity(day.AddDays(i)); k.Tick(3, home, day.AddDays(i)); k.Activity(day.AddDays(i)); }
+Check(long1.ToJson().Length < long2 + 100 && long2 < 2000, "the file doesn't grow with time (" + long1.ToJson().Length + " bytes after ten years)");
+var many = new Stats();
+for (var i = 0; i < Stats.MaxItems + 50; i++) many.Item("k" + i, "n", "tag");
+Check(many.Items.Count == Stats.MaxItems, "made-up names can't grow it without limit");
+File.WriteAllText(file, "{\"format\":1,");
+Check(Stats.Load(file, 0).Items.Count == 0 && File.Exists(file + ".bad"), "a damaged file is set aside");
+Check(LiveState.Parse("").Counts && LiveState.Parse("{\"since\":0}").Counts && !LiveState.Parse("{\"since\":9}").Counts && LiveState.Parse("{\"since\":9,\"exhibit\":true}").Counts, "development counts everything; live only exhibit running");
+Directory.Delete(statsDir, true);
+
 Console.WriteLine(failed == 0 ? "ALL PASSED" : failed + " FAILED");
 return failed == 0 ? 0 : 1;

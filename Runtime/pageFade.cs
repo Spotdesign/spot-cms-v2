@@ -19,6 +19,8 @@ namespace SpotCMS
         [Min(0)] public float stagger;
         [Tooltip("Slides in from this far away, and back out to it. Zero: no movement.")]
         public Vector2 slideFrom;
+        [Tooltip("Count a view when this page is on screen in a session. Untick for containers that are always on.")]
+        public bool countViews = true;
         public UnityEvent onShown = new UnityEvent();
         public UnityEvent onHidden = new UnityEvent();
 
@@ -190,9 +192,18 @@ namespace SpotCMS
             if (Rect != null && slideFrom != Vector2.zero) Rect.anchoredPosition = _home;
         }
 
+        /// <summary>Pages switched on right now, for counting views.</summary>
+        internal static readonly HashSet<page> Live = new HashSet<page>();
+
+        /// <summary>Count a view now: for a page that arrives by sliding or scrolling while it stays on.</summary>
+        public void View() { if (appAdmin.instance != null) appAdmin.instance.CountPage(this); }
+
+        private void OnEnable() => Live.Add(this);
+
         // Switched off by something else part-way through: drop the fade.
         private void OnDisable()
         {
+            Live.Remove(this);
             if (_running == null) return;
             Interrupt();
             Restore();
