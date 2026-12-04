@@ -22,8 +22,10 @@ folder), or set `"mode": "local"` to run on the build's content. The source hold
   responsible for: the content files, `app.json`, `.gitignore`, the open scenes and the build's scene
   list. The message is written for you. Earlier unpushed commits go up too.
 - **Build & Publish Release** needs the CMS scene open and in the build, exports, and offers the same.
-  A numbered release is stopped while anything is uncommitted or unpushed; replacing the current
-  release only warns.
+  A numbered release is built from the files on your computer, so it asks once to **commit
+  everything changed in the project and push** (message "CMS release 1.1"); `.gitignore` applies, and
+  files over 100 MB or merge conflicts stop it. Replacing the current release only offers the export's
+  files, and warns about the rest.
 - It never pulls or forces. If GitHub is ahead, the commit stays local: pull and push in GitHub Desktop.
 - The release token (`~/.spot-release-token.txt`) signs the push, whatever account git is signed in to.
 

@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 ### Changed
+- A numbered release offers to commit and push the whole project, instead of stopping and listing files.
 - Pages fade over the content setting `fadeSpeed` unless **Own Fade Time** is ticked; default 1 s.
 - New pages stagger their switched-on children by 0.1 s. Pages already in a scene keep their saved stagger.
 

@@ -164,6 +164,63 @@ namespace SpotCMS
 
         private static string Quote(string arg) => "\"" + arg.Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"";
 
+        // ------------------------------------------------------------ everything, for a release
+
+        private const long GitHubFileLimit = 100L * 1024 * 1024;
+
+        /// <summary>Why everything shouldn't be committed as it stands; "" if it can be.</summary>
+        public static string Blockers(List<string> files, string token)
+        {
+            var (ok, conflicts) = Run("diff", "--name-only", "--diff-filter=U");
+            if (!ok) return "git couldn't be read: " + conflicts.Trim();
+            if (conflicts.Trim().Length > 0) return "These files have merge conflicts to sort out first:\n" + conflicts.Trim();
+            var big = files.Where(f => File.Exists(Path.Combine(Root, f)) && new FileInfo(Path.Combine(Root, f)).Length > GitHubFileLimit).ToList();
+            if (big.Count > 0) return "GitHub won't take files over 100 MB. Move these out of the project, or add them to .gitignore:\n" + string.Join("\n", big.Take(10));
+            var behind = Unpushed(token);
+            return behind.StartsWith("GitHub has commits", StringComparison.Ordinal) || behind.StartsWith("GitHub couldn't", StringComparison.Ordinal) ? behind : "";
+        }
+
+        /// <summary>Commit every change in the project (except Finder's .DS_Store; .gitignore applies as usual).</summary>
+        public static void CommitAll(string message)
+        {
+            var (added, why) = Run("add", "-A", "--", ".", ":(exclude,glob)**/.DS_Store");
+            if (!added) throw new InvalidOperationException("git add failed: " + why);
+            var (ok, output) = Run("commit", "-m", message);
+            if (!ok) throw new InvalidOperationException("git commit failed: " + output);
+        }
+
+        /// <summary>A numbered release is built from what's on this computer, so it all goes to GitHub first:
+        /// ask once, commit everything and push. False if the release shouldn't go ahead.</summary>
+        public static bool CommitAllForRelease(string message, string token)
+        {
+            if (Application.isBatchMode) return true; // nobody to ask: the release check still applies
+            try
+            {
+                AssetDatabase.SaveAssets();
+                var files = Uncommitted();
+                var behind = files.Count == 0 ? Unpushed(token) : "";
+                if (files.Count == 0 && behind.Length == 0) return true;
+                var blocked = Blockers(files, token);
+                if (blocked.Length > 0) { EditorUtility.DisplayDialog("Not released", blocked, "OK"); Debug.LogWarning("[CMS] " + blocked); return false; }
+                var ask = files.Count > 0
+                    ? "So the release matches GitHub, everything changed in this project is committed as \"" + message + "\" and pushed:\n\n"
+                      + string.Join("\n", files.Take(25)) + (files.Count > 25 ? "\n… and " + (files.Count - 25) + " more" : "")
+                    : behind + "\n\nPush them now?";
+                if (!EditorUtility.DisplayDialog("Commit and push everything?", ask, files.Count > 0 ? "Commit, push and release" : "Push and release", "Cancel")) return false;
+                if (files.Count > 0) CommitAll(message);
+                var problem = Push(token);
+                if (problem.Length == 0) { Debug.Log("[CMS] Committed and pushed: " + message); return true; }
+                EditorUtility.DisplayDialog("Not released", (files.Count > 0 ? "The commit is saved on this computer, but " : "") + "the push failed. Pull and push in GitHub Desktop, then release again.\n\n" + problem, "OK");
+                return false;
+            }
+            catch (Exception e)
+            {
+                Debug.LogError("[CMS] " + e.Message);
+                EditorUtility.DisplayDialog("Not released", e.Message, "OK");
+                return false;
+            }
+        }
+
         // ------------------------------------------------------------ asking
 
         /// <summary>Ask, then commit these files and push. Says what happened; never throws.</summary>

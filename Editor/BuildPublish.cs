@@ -282,7 +282,8 @@ namespace SpotCMS
                 return false;
             }
             if (!TextNodeExporter.ExportInteractive()) { Log("Export stopped. Aborting."); return false; }
-            GitSync.OfferCommitAndPush(_replaceExisting ? "CMS test build (" + _version + ")" : "CMS release " + _version);
+            if (_replaceExisting) GitSync.OfferCommitAndPush("CMS test build (" + _version + ")");
+            else if (!GitSync.CommitAllForRelease("CMS release " + _version, token)) { Log("Release stopped before building."); return false; }
 
             var left = Outstanding(token);
             if (left.Length == 0) return true;
