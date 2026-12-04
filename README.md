@@ -43,8 +43,12 @@ appAdmin.instance.Hide("woodSamples");        // fade out and switch off
 appAdmin.instance.ShowOnly("results");        // show it, hide the pages beside it (same parent)
 appAdmin.instance.Page("results").Show(0.5f); // or hold the page itself
 ```
-On the **page**: fade time, a wait before showing, a **stagger** between its direct children, **slide
-from** an offset, and *On Shown* / *On Hidden* events. For buttons, `ShowNow` and `HideNow`.
+Pages fade over the content setting **`fadeSpeed`** (seconds, 1 for new apps), so editors can change the
+pace of the whole app; tick **Own Fade Time** on a page that should differ.
+On the **page**: a wait before showing, a **stagger** between its switched-on direct children (0.1 s by
+default; 0 fades the page as one), **slide from** an offset, and *On Shown* / *On Hidden* events. For
+buttons, `ShowNow` and `HideNow`.
+
 **Invisible click areas need nothing:** fading never changes a child's own alpha, so a graphic or group
 set to 0 stays at 0 and still receives clicks. While a page is leaving, nothing on it can be pressed.
 Only the exceptions need **pageItem** on a child: **Ignore** (the fade leaves it exactly as set, so

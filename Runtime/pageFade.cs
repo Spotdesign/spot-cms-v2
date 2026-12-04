@@ -13,10 +13,12 @@ namespace SpotCMS
     public partial class page
     {
         [Header("Show and hide")]
-        [Tooltip("Seconds to fade in or out. 0 switches at once.")]
-        [Min(0)] public float fadeTime = 0.4f;
+        [Tooltip("Tick to give this page its own Fade Time. Otherwise it takes the content's \"fadeSpeed\" setting.")]
+        public bool ownFadeTime;
+        [Tooltip("Seconds to fade in or out when Own Fade Time is ticked. 0 switches at once.")]
+        [Min(0)] public float fadeTime = 1f;
         [Tooltip("Seconds between one direct child fading in and the next. 0: the page fades as one.")]
-        [Min(0)] public float stagger;
+        [Min(0)] public float stagger = 0.1f;
         [Tooltip("Slides in from this far away, and back out to it. Zero: no movement.")]
         public Vector2 slideFrom;
         [Tooltip("Count a view when this page is on screen in a session. Untick for containers that are always on.")]
@@ -33,6 +35,20 @@ namespace SpotCMS
         private MonoBehaviour _runner;
         private bool _changing, _hiding, _taps;
         private Vector2 _home;
+
+        private const float UsualFade = 1f;     // when the content has no "fadeSpeed"
+        private float _fade;                    // this transition's, so an edit mid-way can't jar
+
+        /// <summary>Seconds this page takes to fade: its own, or the content's "fadeSpeed".</summary>
+        public float FadeSeconds
+        {
+            get
+            {
+                if (ownFadeTime) return fadeTime;
+                var settings = appAdmin.instance != null ? appAdmin.instance.Settings : null;
+                return Mathf.Max(0f, settings != null ? settings.GetFloat("fadeSpeed", UsualFade) : UsualFade);
+            }
+        }
 
         /// <summary>On screen, or on its way there.</summary>
         public bool IsShown => gameObject.activeSelf && !_hiding;
@@ -109,7 +125,7 @@ namespace SpotCMS
             {
                 var n = 0;
                 foreach (Transform child in transform)
-                    if (child is RectTransform && !(child.GetComponent<pageItem>() is pageItem i && i.ignore)) delays[child.gameObject] = stagger * n++;
+                    if (child.gameObject.activeSelf && child is RectTransform && !(child.GetComponent<pageItem>() is pageItem i && i.ignore)) delays[child.gameObject] = stagger * n++;
             }
             foreach (var item in items)
                 if (!item.ignore && item.delay > 0f) delays[item.gameObject] = (delays.TryGetValue(item.gameObject, out var d) ? d : 0f) + item.delay;
@@ -137,7 +153,8 @@ namespace SpotCMS
             _runner = appAdmin.instance != null && appAdmin.instance.isActiveAndEnabled ? appAdmin.instance
                 : isActiveAndEnabled ? (MonoBehaviour)this : null;
             var longest = show && _parts.Count > 0 ? _parts.Max(p => p.Delay) : 0f;
-            var length = delay + longest + (Rect != null ? fadeTime : 0f);
+            _fade = FadeSeconds;
+            var length = delay + longest + (Rect != null ? _fade : 0f);
             if (length <= 0f || _runner == null || (!show && !gameObject.activeInHierarchy)) { Finish(show); return; }
             foreach (var p in _parts) p.From = p.Group.alpha;
             _running = _runner.StartCoroutine(Run(show, delay, length));
@@ -162,7 +179,7 @@ namespace SpotCMS
             Finish(show);
         }
 
-        private float Progress(float since) => fadeTime <= 0f ? (since >= 0f ? 1f : 0f) : Mathf.SmoothStep(0f, 1f, since / fadeTime);
+        private float Progress(float since) => _fade <= 0f ? (since >= 0f ? 1f : 0f) : Mathf.SmoothStep(0f, 1f, since / _fade);
 
         private void Finish(bool show)
         {

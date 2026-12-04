@@ -245,7 +245,7 @@ namespace SpotCMS
                 ["handle"] = BuildPublishWindow.RepoHandle(),
                 ["defaultLanguage"] = "en",
                 ["languages"] = new List<object> { new Dict { ["code"] = "en", ["name"] = "English", ["rtl"] = false } },
-                ["settings"] = new Dict { ["timeOutLength"] = 30, ["fadeSpeed"] = 0.5 },
+                ["settings"] = new Dict { ["timeOutLength"] = 30, ["fadeSpeed"] = 1 },
                 ["pages"] = new Dict(),
             }));
         }

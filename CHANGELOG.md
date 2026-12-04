@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+### Changed
+- Pages fade over the content setting `fadeSpeed` unless **Own Fade Time** is ticked; default 1 s.
+- New pages stagger their switched-on children by 0.1 s. Pages already in a scene keep their saved stagger.
+
 ## [2.2.1] - 2026-12-04
 The same code as tag 2.2.0, with the version number set.
 
