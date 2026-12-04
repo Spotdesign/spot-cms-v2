@@ -35,6 +35,23 @@ Releases of this package are git tags. An exhibit fixes one in its package addre
 To make a release: raise `version` in `package.json`, note it in `CHANGELOG.md`, commit, tag that commit
 with the same number and push the tag.
 
+## Showing and hiding pages
+Every **page** registers itself, hidden ones included, so scripts need no lists of objects:
+```csharp
+appAdmin.instance.Show("woodSamples");        // switch on and fade in (optional delay in seconds)
+appAdmin.instance.Hide("woodSamples");        // fade out and switch off
+appAdmin.instance.ShowOnly("results");        // show it, hide the pages beside it (same parent)
+appAdmin.instance.Page("results").Show(0.5f); // or hold the page itself
+```
+On the **page**: fade time, a wait before showing, a **stagger** between its direct children, **slide
+from** an offset, and *On Shown* / *On Hidden* events. For buttons, `ShowNow` and `HideNow`.
+**Invisible click areas need nothing:** fading never changes a child's own alpha, so a graphic or group
+set to 0 stays at 0 and still receives clicks. While a page is leaving, nothing on it can be pressed.
+Only the exceptions need **pageItem** on a child: **Ignore** (the fade leaves it exactly as set, so
+something visible stays solid until the page switches off) or **Delay**. Interface pages fade; other
+objects simply switch on and off. Alphas and positions are put back afterwards, so switching a page on
+yourself still works.
+
 ## Collections
 Put **collectionNode** on a container; its first child is the template, laid out with the nodes above.
 `Export Content` records the template's shape (a new collection starts with one entry holding what the
@@ -54,6 +71,8 @@ their first label.
 
 ## Menu (`Tools > CMS`)
 - **Set Up**: the project checklist.
+- **Page Handles**: a cheat sheet of the open scene's pages and fields, with search and copy buttons for
+  the handle, the key or the line of code. **Copy sheet** takes the lot.
 - **Open Web Editor**: this app's page in the web editor (sign in if asked).
 - **Export Content**: scene text, image and video fields into `data.json`; offers to remove unused keys, then to commit and push.
 - **Reset Local Content**: delete this machine's local copy so the next Play starts fresh.

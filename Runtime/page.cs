@@ -22,7 +22,7 @@ using UnityEngine.Serialization;
 
 namespace SpotCMS
 {
-    public class page : MonoBehaviour, IHasStableId
+    public partial class page : MonoBehaviour, IHasStableId
     {
         [SerializeField, HideInInspector] private StableId stable = new StableId();
         public StableId Stable => stable ?? (stable = new StableId());

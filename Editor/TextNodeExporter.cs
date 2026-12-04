@@ -351,7 +351,7 @@ namespace SpotCMS
             return new Dict { ["pages"] = pages };
         }
 
-        private static List<(Component node, string type)> FindSceneNodes()
+        internal static List<(Component node, string type)> FindSceneNodes()
         {
             var list = new List<(Component, string)>();
             for (int i = 0; i < SceneManager.sceneCount; i++)

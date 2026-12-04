@@ -26,7 +26,7 @@ namespace SpotCMS
     }
 
     [DefaultExecutionOrder(-100)] // instance exists before other scripts' Awake/OnEnable
-    public class appAdmin : MonoBehaviour
+    public partial class appAdmin : MonoBehaviour
     {
         public static appAdmin instance { get; private set; }
 
