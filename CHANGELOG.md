@@ -1,12 +1,12 @@
 # Changelog
 
-## [Unreleased]
+## [2.1.0] - 2026-12-04
 ### Added
 - `Tools > CMS > Page Handles`: the scene's handles and keys, ready to copy into scripts.
 - `appAdmin.Show / Hide / ShowOnly / Page(handle)`: pages fade in and out by handle, with delay,
   stagger and slide on the page and **pageItem** for exceptions.
 
-## [2.0.0] - unreleased
+## [2.0.0] to [2.0.2] - 2026-12-04
 ### Added
 - `Tools > CMS > Open Web Editor`, straight to this app.
 - `Tools > CMS > Set Up` checklist, including the package version in use and any newer tagged one. Export Content and Build & Publish keep GitHub in step (commit and
