@@ -48,6 +48,9 @@ namespace SpotCMS
                 _counting.Said += what => { if (Application.isEditor && logViewsInEditor) Debug.Log("[CMS] " + what); };
                 _counting.Started += () => Raise(SessionStarted, h => ((Action)h)());
                 _counting.Ended += () => { SaveCounts(); Raise(SessionEnded, h => ((Action)h)()); };
+                if (Application.isEditor && logViewsInEditor)
+                    Debug.Log(Allowed ? "[CMS] counting views: click in the Game view to start a session."
+                                      : "[CMS] not counting views here (Count Views is off, or the project is live and this isn't exhibit mode).");
                 return _counting;
             }
         }
@@ -126,15 +129,20 @@ namespace SpotCMS
             return _visible;
         }
 
+#if SPOT_INPUTSYSTEM && ENABLE_INPUT_SYSTEM
+        private static bool Down(UnityEngine.InputSystem.Controls.ButtonControl button) => button.isPressed || button.wasPressedThisFrame;
+#endif
+
         private static bool Pressed()
         {
 #if SPOT_INPUTSYSTEM && ENABLE_INPUT_SYSTEM
-            if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.isPressed) return true;
-            if (Mouse.current != null && (Mouse.current.leftButton.isPressed || Mouse.current.rightButton.isPressed)) return true;
-            if (Keyboard.current != null && Keyboard.current.anyKey.isPressed) return true;
+            // "this frame" too: a quick tap can go down and up between two frames.
+            if (Touchscreen.current != null && Down(Touchscreen.current.primaryTouch.press)) return true;
+            if (Mouse.current != null && (Down(Mouse.current.leftButton) || Down(Mouse.current.rightButton))) return true;
+            if (Keyboard.current != null && Down(Keyboard.current.anyKey)) return true;
 #endif
 #if ENABLE_LEGACY_INPUT_MANAGER
-            if (Input.anyKey || Input.touchCount > 0) return true;
+            if (Input.anyKey || Input.anyKeyDown || Input.touchCount > 0) return true;
 #endif
             return false;
         }

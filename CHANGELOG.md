@@ -1,6 +1,9 @@
 # Changelog
 
 ## [Unreleased]
+### Fixed
+- A tap that went down and up within one frame didn't start a session.
+
 ### Added
 - Views and sessions counted automatically into a fixed-size `spot-stats.json`: pages, the entry a Single
   collection shows, `Count(name)`, `page.View()`, `Activity()`, `SessionStarted` / `SessionEnded`.
