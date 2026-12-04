@@ -89,9 +89,19 @@ namespace SpotCMS
                     Button = "How", Fix = () => EditorUtility.DisplayDialog("Release token",
                         "Make a GitHub fine-grained token with Contents: Read and write on this repository, and save it on its own in the file\n\n~/.spot-release-token.txt\n\n(in your user folder, never in a project). One file covers all your projects if the token covers their repositories.", "OK") },
                 new Item { Name = "App added in the web editor", Done = null, Detail = "Once per app: Projects > Add app.",
-                    Button = "Open editor", Fix = () => Application.OpenURL(BootConfig.DefaultContentUrl.Replace("/content", "/")) },
+                    Button = "Open editor", Fix = OpenEditor },
             };
         }
+
+        /// <summary>The web editor's page for an app; its front page if the app has no handle yet.</summary>
+        public static string EditorUrl(string handle)
+        {
+            var site = BootConfig.DefaultContentUrl.Substring(0, BootConfig.DefaultContentUrl.LastIndexOf('/') + 1);
+            return handle.Length > 0 ? site + "#/app/" + Uri.EscapeDataString(handle) : site;
+        }
+
+        [MenuItem("Tools/CMS/Open Web Editor", false, 3)]
+        public static void OpenEditor() => Application.OpenURL(EditorUrl(BuildPublishWindow.RepoHandle()));
 
         /// <summary>Add whatever the open scene lacks: the controller and the loading screen.</summary>
         public static void AddCms()

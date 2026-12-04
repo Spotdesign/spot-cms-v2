@@ -54,6 +54,7 @@ their first label.
 
 ## Menu (`Tools > CMS`)
 - **Set Up**: the project checklist.
+- **Open Web Editor**: this app's page in the web editor (sign in if asked).
 - **Export Content**: scene text, image and video fields into `data.json`; offers to remove unused keys, then to commit and push.
 - **Reset Local Content**: delete this machine's local copy so the next Play starts fresh.
 - **Build & Publish Release…**: includes the app handle (`app.json`).

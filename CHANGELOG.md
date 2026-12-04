@@ -2,6 +2,7 @@
 
 ## [2.0.0] - unreleased
 ### Added
+- `Tools > CMS > Open Web Editor`, straight to this app.
 - `Tools > CMS > Set Up` checklist, including the package version in use and any newer tagged one. Export Content and Build & Publish keep GitHub in step (commit and
   push the export; a numbered release must match a commit) and keep the CMS scene in the build.
 - Phase 1: v2 `data.json` / `assets.json`, `config.json`, local-first boot/sync with incremental
