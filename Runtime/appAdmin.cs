@@ -135,6 +135,29 @@ namespace SpotCMS
             catch (Exception e) { Debug.LogException(e); }
 
             Config = ContentBootstrap.LoadConfig();
+
+            // Content left by hand in import/ beside the app (see ContentDrop). Not where Spot Admin keeps the
+            // content ("../content"): there it takes the file itself, from the import folder next to that.
+            string drop = null;
+            if (Config.contentUrl != "../content")
+            {
+                if (!Application.isEditor) ContentDrop.Prepare(ContentBootstrap.ConfigDir);
+                drop = ContentDrop.Find(ContentBootstrap.ConfigDir);
+            }
+            if (drop != null)
+            {
+                var handle = Config.handle;
+                var taking = Task.Run(() => ContentDrop.Take(_store, drop, handle, DateTime.Now));
+                while (!taking.IsCompleted) yield return null;
+                if (taking.IsFaulted)
+                {
+                    var why = taking.Exception.GetBaseException().Message;
+                    ContentDrop.Problem(drop, why);
+                    Debug.LogWarning("[CMS] " + Path.GetFileName(drop) + " wasn't used: " + why);
+                }
+                else Debug.Log("[CMS] Took in " + Path.GetFileName(drop));
+            }
+
             var sync = new BootSync(_store, Config, SetState,
                 p => { CurrentProgress = p; Safely(() => Progress?.Invoke(p)); });
             yield return sync.Run();

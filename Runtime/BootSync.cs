@@ -82,6 +82,13 @@ namespace SpotCMS
                 if (attempt == 2) { Error = "data.json and assets.json come from different publishes."; yield break; }
                 yield return new WaitForSecondsRealtime(2f);
             }
+            // Content brought in by hand stays until the source publishes something newer.
+            var dropped = ContentStore.Read(_store.DroppedPath);
+            if (long.TryParse(dropped, out var held) && ContentDrop.Number(JsonUtil.ParseObject(texts[0])) <= held)
+            {
+                Synced = true;
+                yield break;
+            }
             for (var i = 0; i < names.Length; i++) File.WriteAllText(Path.Combine(_store.StagingDir, names[i]), texts[i]);
 
             // ---- media
@@ -141,6 +148,7 @@ namespace SpotCMS
 
             // ---- swap in, then clean up
             _store.Commit();
+            File.Delete(_store.DroppedPath);
             _store.CollectGarbage(assets);
             Synced = true;
         }

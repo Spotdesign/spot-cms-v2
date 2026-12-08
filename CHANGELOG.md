@@ -1,6 +1,12 @@
 # Changelog
 
 ## [Unreleased]
+
+## [2.3.0] - 2026-12-08
+### Added
+- Content can be carried to a PC by hand: a zip exported by Spot Admin, or an edited `data.json`, left in
+  the `import` folder beside an app that has no Spot Admin is taken in at the next start. It stays until
+  the source publishes something newer. A file that can't be used is left, with the reason in a `.problem.txt` beside it.
 ### Changed
 - A numbered release offers to commit and push the whole project, instead of stopping and listing files.
 - Pages fade over the content setting `fadeSpeed` unless **Own Fade Time** is ticked; default 1 s.

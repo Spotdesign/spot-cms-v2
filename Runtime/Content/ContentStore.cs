@@ -19,6 +19,8 @@ namespace SpotCMS
         public string AssetsPath => Path.Combine(Root, "assets.json");
         public string ContentsDir => Path.Combine(Root, "contents");
         public string StagingDir => Path.Combine(Root, ".incoming");
+        /// <summary>Holds the publish number of content brought in by hand (ContentDrop).</summary>
+        public string DroppedPath => Path.Combine(Root, "dropped.txt");
         public string FilePath(AssetRecord a) => Path.Combine(ContentsDir, a.FileName);
 
         public ContentDoc LoadContent() => ContentDoc.Parse(Read(DataPath));
