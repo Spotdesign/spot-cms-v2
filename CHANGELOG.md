@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-12-08
+### Added
+- **Page Handles** lists the entry handles editors have set in the CMS, from the published content.
+
 ## [2.3.0] - 2026-12-08
 ### Added
 - Content can be carried to a PC by hand: a zip exported by Spot Admin, or an edited `data.json`, left in
